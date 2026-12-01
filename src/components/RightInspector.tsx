@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,43 +23,44 @@ import {
 } from '../types/schema';
 import { createId } from '../utils/id';
 import { findNodeLocation } from '../utils/tree';
-import { NodeTypeIcon } from './DesktopIcon';
+import { DesktopActionIcon, NodeTypeIcon } from './DesktopIcon';
 
-const ICON_CHOICES: DesktopIconName[] = [
-  'Play',
-  'Pause',
-  'Square',
-  'SkipBack',
-  'SkipForward',
-  'Rewind',
-  'FastForward',
-  'StepBack',
-  'StepForward',
-  'Repeat',
-  'Repeat1',
-  'Shuffle',
-  'VolumeX',
-  'Volume1',
-  'Volume2',
-  'ListMusic',
-  'Music',
-  'Maximize2',
-  'FolderOpen',
-  'RotateCcw',
-  'Trash2',
-  'Settings',
-  'Plus',
-  'Minus',
-  'Search',
-  'X',
-  'Check',
-  'Edit3',
-  'Sliders',
-  'ChevronRight',
-  'Eye',
-  'Copy',
-  'RefreshCw',
-  'Download',
+const ICON_OPTIONS: Array<{ name: DesktopIconName; label: string }> = [
+  { name: 'Play', label: '播放' },
+  { name: 'Pause', label: '暂停' },
+  { name: 'Square', label: '停止' },
+  { name: 'SkipBack', label: '上一曲' },
+  { name: 'SkipForward', label: '下一曲' },
+  { name: 'Rewind', label: '快退' },
+  { name: 'FastForward', label: '快进' },
+  { name: 'StepBack', label: '上一帧' },
+  { name: 'StepForward', label: '下一帧' },
+  { name: 'Repeat', label: '循环' },
+  { name: 'Repeat1', label: '单曲循环' },
+  { name: 'Shuffle', label: '随机' },
+  { name: 'VolumeX', label: '静音' },
+  { name: 'Volume1', label: '低音量' },
+  { name: 'Volume2', label: '音量' },
+  { name: 'ListMusic', label: '播放列表' },
+  { name: 'Music', label: '音乐' },
+  { name: 'Maximize2', label: '全屏' },
+  { name: 'RotateCcw', label: '重置' },
+  { name: 'Undo2', label: '还原' },
+  { name: 'RefreshCw', label: '刷新' },
+  { name: 'FolderOpen', label: '打开文件' },
+  { name: 'Trash2', label: '删除/清除' },
+  { name: 'Settings', label: '设置' },
+  { name: 'Plus', label: '新增' },
+  { name: 'Minus', label: '减少' },
+  { name: 'Search', label: '搜索' },
+  { name: 'X', label: '关闭' },
+  { name: 'Check', label: '确认' },
+  { name: 'Edit3', label: '编辑' },
+  { name: 'Sliders', label: '调音/参数' },
+  { name: 'ChevronRight', label: '展开' },
+  { name: 'Eye', label: '预览' },
+  { name: 'Copy', label: '复制' },
+  { name: 'Download', label: '下载' },
 ];
 
 interface RightInspectorProps {
@@ -87,6 +88,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   onNudgeNode,
   onInsertSpacer,
 }) => {
+  const [iconQuery, setIconQuery] = useState('');
   const loc = selectedId ? findNodeLocation(doc.root, selectedId) : null;
   const node = loc?.node ?? null;
 
@@ -978,48 +980,108 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
           </>
         )}
 
-        {node.type === 'iconButton' && (
-          <>
-            <div className="grid grid-cols-2 gap-2">
-              <label className="space-y-1">
-                <span className={`text-[11px] ${mutedLabel}`}>图标</span>
-                <select
-                  value={node.props.icon}
-                  onChange={(e) => updateProps({ icon: e.target.value })}
+        {node.type === 'iconButton' && (() => {
+          const currentIconMeta = ICON_OPTIONS.find((o) => o.name === node.props.icon);
+          const filteredIcons = ICON_OPTIONS.filter((opt) => {
+            const q = iconQuery.trim().toLowerCase();
+            if (!q) return true;
+            return (
+              opt.label.toLowerCase().includes(q) ||
+              opt.name.toLowerCase().includes(q)
+            );
+          });
+
+          return (
+            <>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className={`text-[11px] ${mutedLabel}`}>
+                    图标：{currentIconMeta ? `${currentIconMeta.label} (${node.props.icon})` : node.props.icon}
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={iconQuery}
+                  onChange={(e) => setIconQuery(e.target.value)}
+                  placeholder="搜索图标：播放 / 重置 / 静音..."
                   className={inputClass}
+                />
+                <div
+                  className={`grid grid-cols-6 gap-1 max-h-44 overflow-y-auto rounded border p-1.5 ${
+                    isDarkStudio
+                      ? 'border-slate-700 bg-slate-900/70'
+                      : 'border-slate-200 bg-slate-50/80'
+                  }`}
                 >
-                  {ICON_CHOICES.map((ic) => (
-                    <option key={ic} value={ic}>
-                      {ic}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="space-y-1">
-                <span className={`text-[11px] ${mutedLabel}`}>变体</span>
-                <select
-                  value={node.props.variant}
-                  onChange={(e) => updateProps({ variant: e.target.value })}
+                  {filteredIcons.map((opt) => {
+                    const active = node.props.icon === opt.name;
+                    return (
+                      <button
+                        key={opt.name}
+                        type="button"
+                        data-icon-choice={opt.name}
+                        title={`${opt.label} (${opt.name})`}
+                        aria-label={`${opt.label} (${opt.name})`}
+                        onClick={() => updateProps({ icon: opt.name })}
+                        className={`flex h-8 items-center justify-center rounded border transition-colors ${
+                          active
+                            ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
+                            : isDarkStudio
+                              ? 'border-slate-700/80 bg-slate-800/80 text-slate-200 hover:border-blue-500 hover:bg-slate-800'
+                              : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400 hover:bg-blue-50'
+                        }`}
+                      >
+                        <DesktopActionIcon name={opt.name} size={15} />
+                      </button>
+                    );
+                  })}
+                  {filteredIcons.length === 0 && (
+                    <div className="col-span-6 py-2 text-center text-[11px] text-slate-400">
+                      未找到匹配图标
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <label className="space-y-1">
+                  <span className={`text-[11px] ${mutedLabel}`}>变体</span>
+                  <select
+                    value={node.props.variant}
+                    onChange={(e) => updateProps({ variant: e.target.value })}
+                    className={inputClass}
+                  >
+                    <option value="default">默认</option>
+                    <option value="primary">主色</option>
+                    <option value="ghost">透明</option>
+                    <option value="danger">危险</option>
+                  </select>
+                </label>
+                <label className="space-y-1">
+                  <span className={`text-[11px] ${mutedLabel}`}>尺寸</span>
+                  <select
+                    value={node.props.size}
+                    onChange={(e) => updateProps({ size: e.target.value })}
+                    className={inputClass}
+                  >
+                    <option value="sm">紧凑 (26px)</option>
+                    <option value="md">标准 (30px)</option>
+                  </select>
+                </label>
+              </div>
+
+              <label className="block space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>悬浮提示 (Tooltip)</span>
+                <input
+                  type="text"
+                  value={node.props.tooltip}
+                  onChange={(e) => updateProps({ tooltip: e.target.value })}
                   className={inputClass}
-                >
-                  <option value="default">默认</option>
-                  <option value="primary">主色</option>
-                  <option value="ghost">透明</option>
-                  <option value="danger">危险</option>
-                </select>
+                />
               </label>
-            </div>
-            <label className="block space-y-1">
-              <span className={`text-[11px] ${mutedLabel}`}>悬浮提示 (Tooltip)</span>
-              <input
-                type="text"
-                value={node.props.tooltip}
-                onChange={(e) => updateProps({ tooltip: e.target.value })}
-                className={inputClass}
-              />
-            </label>
-          </>
-        )}
+            </>
+          );
+        })()}
 
         {node.type === 'checkbox' && (
           <>

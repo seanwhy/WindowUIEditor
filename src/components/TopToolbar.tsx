@@ -8,6 +8,7 @@ import {
   Moon,
   Pencil,
   Redo2,
+  RotateCcw,
   Sparkles,
   Sun,
   Undo2,
@@ -27,6 +28,7 @@ interface TopToolbarProps {
   onOpenTemplatesModal: () => void;
   onUndo: () => void;
   onRedo: () => void;
+  onResetCurrentTemplate: () => void;
   onTogglePreview: (preview: boolean) => void;
   onToggleTheme: () => void;
   onChangeShell: (shell: WindowShell) => void;
@@ -49,6 +51,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
   onOpenTemplatesModal,
   onUndo,
   onRedo,
+  onResetCurrentTemplate,
   onTogglePreview,
   onToggleTheme,
   onChangeShell,
@@ -89,7 +92,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
             aria-label="选择窗口模板"
             value={activeTemplateId}
             onChange={(e) => onSelectTemplate(e.target.value)}
-            className={`h-7 max-w-[165px] 2xl:max-w-[215px] rounded border px-2 text-[11.5px] font-medium outline-none ${
+            className={`h-7 max-w-[148px] 2xl:max-w-[200px] rounded border px-2 text-[11.5px] font-medium outline-none ${
               isDark
                 ? 'border-slate-700 bg-slate-900 text-slate-200'
                 : 'border-slate-200 bg-slate-50 text-slate-800'
@@ -132,6 +135,15 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
             className={`inline-flex h-7 w-7 items-center justify-center rounded border transition-colors ${btnClass}`}
           >
             <Redo2 size={13} />
+          </button>
+          <button
+            type="button"
+            onClick={onResetCurrentTemplate}
+            title="重置当前模板到初始状态（可用 Ctrl+Z 撤销）"
+            className={`inline-flex h-7 items-center gap-1 rounded border px-2 text-[11.5px] font-medium transition-colors ${btnClass}`}
+          >
+            <RotateCcw size={13} />
+            <span>重置</span>
           </button>
         </div>
       </div>

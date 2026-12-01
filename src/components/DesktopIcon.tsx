@@ -25,6 +25,7 @@ import {
   Repeat,
   Repeat1,
   Rewind,
+  RotateCcw,
   Rows3,
   Search,
   SeparatorHorizontal,
@@ -43,6 +44,7 @@ import {
   ToggleRight,
   Trash2,
   Type,
+  Undo2,
   Volume1,
   Volume2,
   VolumeX,
@@ -105,7 +107,9 @@ export function DesktopActionIcon({
     case 'FolderOpen':
       return <FolderOpen {...props} />;
     case 'RotateCcw':
-      return <RefreshCw {...props} />;
+      return <RotateCcw {...props} />;
+    case 'Undo2':
+      return <Undo2 {...props} />;
     case 'Trash2':
       return <Trash2 {...props} />;
     case 'Settings':

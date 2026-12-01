@@ -463,6 +463,18 @@ export function App() {
     showToast(`已切换模板「${found.name}」`);
   };
 
+  const handleResetCurrentTemplate = () => {
+    const found =
+      allTemplates.find((t) => t.id === activeTemplateId) ?? BUILT_IN_TEMPLATES[0];
+    const nextDoc = cloneDocument(found.document);
+    setActiveTemplateId(found.id);
+    setSelectedId(null);
+    setPreviewValues({});
+    setPreviewLogs([]);
+    commitDoc(() => nextDoc);
+    showToast(`已重置「${found.name}」到初始状态（可 Ctrl+Z 撤销）`);
+  };
+
   const handleSaveAsNewTemplate = (name: string, description: string) => {
     const id = createId('tpl');
     const savedDoc = cloneDocument(doc);
@@ -547,6 +559,7 @@ export function App() {
         onOpenTemplatesModal={() => setShowTemplatesModal(true)}
         onUndo={undo}
         onRedo={redo}
+        onResetCurrentTemplate={handleResetCurrentTemplate}
         onTogglePreview={(next) => {
           setIsPreview(next);
           if (next) {

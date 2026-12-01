@@ -167,6 +167,7 @@ export type DesktopIconName =
   | 'Maximize2'
   | 'FolderOpen'
   | 'RotateCcw'
+  | 'Undo2'
   | 'Trash2'
   | 'Settings'
   | 'Plus'
