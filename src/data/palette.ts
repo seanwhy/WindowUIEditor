@@ -5,7 +5,7 @@ export interface PaletteItemMeta {
   type: NodeType;
   label: string;
   shortLabel: string;
-  category: 'layout' | 'control';
+  category: 'layout' | 'media' | 'control';
   hint: string;
 }
 
@@ -132,11 +132,47 @@ export const PALETTE_ITEMS: PaletteItemMeta[] = [
     category: 'control',
     hint: '多选项分段按钮组',
   },
+  // Playback & Media Controls (6)
+  {
+    type: 'transportBar',
+    label: 'TransportBar 播放控制栏',
+    shortLabel: '播放控制',
+    category: 'media',
+    hint: '播放/暂停、停止、上一曲/下一曲、逐帧、循环/随机组合条',
+  },
+  {
+    type: 'seekBar',
+    label: 'SeekBar 播放进度条',
+    shortLabel: '播放进度',
+    category: 'media',
+    hint: '带缓冲槽、起播标记与时间码的拖拽进度条',
+  },
+  {
+    type: 'volumeControl',
+    label: 'VolumeControl 音量与静音',
+    shortLabel: '音量静音',
+    category: 'media',
+    hint: '一键静音按钮 + 音量滑块 + 百分比读数',
+  },
+  {
+    type: 'playbackRate',
+    label: 'PlaybackRate 倍速切换',
+    shortLabel: '倍速切换',
+    category: 'media',
+    hint: '0.5x ~ 2.0x 播放倍速循环按钮/下拉/分段条',
+  },
+  {
+    type: 'timecode',
+    label: 'Timecode 时间码/帧',
+    shortLabel: '时间码',
+    category: 'media',
+    hint: '等宽 MM:SS / 帧数时间码显示器',
+  },
   {
     type: 'waveform',
     label: 'Waveform 波形/进度',
     shortLabel: '波形/进度',
-    category: 'control',
+    category: 'media',
     hint: '音频波形或播放进度条占位',
   },
   {
@@ -513,6 +549,83 @@ export function createNode(type: NodeType): UINode {
           statusText: '策略默认',
           buttonText: '浏览...',
           emptyText: '未选择文件',
+        },
+      };
+    case 'transportBar':
+      return {
+        id: createId('trn'),
+        type: 'transportBar',
+        widthMode: 'fill',
+        alignSelf: 'stretch',
+        props: {
+          playing: false,
+          showSkip: true,
+          showStepFrame: false,
+          showStop: true,
+          showLoop: true,
+          looping: false,
+          showShuffle: false,
+          shuffling: false,
+          variant: 'pill',
+          size: 'sm',
+          align: 'center',
+        },
+      };
+    case 'seekBar':
+      return {
+        id: createId('sek'),
+        type: 'seekBar',
+        widthMode: 'fill',
+        alignSelf: 'stretch',
+        props: {
+          currentTime: 82,
+          duration: 245,
+          buffered: 68,
+          showTime: true,
+          timePosition: 'sides',
+          showMarker: false,
+          markerPercent: 35,
+        },
+      };
+    case 'volumeControl':
+      return {
+        id: createId('vol'),
+        type: 'volumeControl',
+        widthMode: 'fill',
+        alignSelf: 'auto',
+        props: {
+          volume: 80,
+          muted: false,
+          showValue: true,
+          compact: false,
+        },
+      };
+    case 'playbackRate':
+      return {
+        id: createId('spd'),
+        type: 'playbackRate',
+        widthMode: 'auto',
+        alignSelf: 'auto',
+        props: {
+          rate: '1.0x',
+          presets: ['0.5x', '0.75x', '1.0x', '1.25x', '1.5x', '2.0x'],
+          variant: 'cycle',
+        },
+      };
+    case 'timecode':
+      return {
+        id: createId('tcd'),
+        type: 'timecode',
+        widthMode: 'auto',
+        alignSelf: 'auto',
+        props: {
+          current: '01:22',
+          total: '04:05',
+          format: 'time',
+          fps: 30,
+          currentFrame: 2460,
+          totalFrame: 7350,
+          variant: 'pill',
         },
       };
   }

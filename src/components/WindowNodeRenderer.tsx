@@ -1,11 +1,39 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, ChevronRight, FolderOpen, GripVertical } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  ChevronRight,
+  FolderOpen,
+  GripVertical,
+  Pause,
+  Play,
+  Repeat,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  Square,
+  StepBack,
+  StepForward,
+  Volume1,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import {
   UINode,
   WindowTheme,
   countAnnotations,
 } from '../types/schema';
 import { DesktopActionIcon } from './DesktopIcon';
+
+function formatTimecode(sec: number): string {
+  const safe = Math.max(0, Math.floor(sec));
+  const h = Math.floor(safe / 3600);
+  const m = Math.floor((safe % 3600) / 60);
+  const s = safe % 60;
+  const mm = String(m).padStart(2, '0');
+  const ss = String(s).padStart(2, '0');
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
 
 export interface NodeRendererProps {
   node: UINode;
@@ -1584,72 +1612,668 @@ export const WindowNodeRenderer: React.FC<
   }
 
   // 19. FILE ROW
-  const fileVal = isPreview
-    ? ((previewValues[node.id] as string | undefined) ?? node.props.fileName)
-    : node.props.fileName;
+  if (node.type === 'fileRow') {
+    const fileVal = isPreview
+      ? ((previewValues[node.id] as string | undefined) ?? node.props.fileName)
+      : node.props.fileName;
 
-  return wrapLeaf(
-    <div
-      className="flex w-full items-center gap-2 rounded-[4px] px-2 py-1"
-      style={{
-        backgroundColor: palette.surfaceControl,
-        border: `1px solid ${palette.surfaceControlBorder}`,
-        opacity: node.disabled ? 0.55 : 1,
-      }}
-    >
-      <FolderOpen size={13} className="shrink-0" style={{ color: palette.textMuted }} />
-      {editingField === 'fileName' ? (
-        <InlineEditField
-          value={node.props.fileName}
-          onCommit={(val) => {
-            setEditingField(null);
-            onInlineCommit(node.id, 'fileName', val);
+    return wrapLeaf(
+      <div
+        className="flex w-full items-center gap-2 rounded-[4px] px-2 py-1"
+        style={{
+          backgroundColor: palette.surfaceControl,
+          border: `1px solid ${palette.surfaceControlBorder}`,
+          opacity: node.disabled ? 0.55 : 1,
+        }}
+      >
+        <FolderOpen size={13} className="shrink-0" style={{ color: palette.textMuted }} />
+        {editingField === 'fileName' ? (
+          <InlineEditField
+            value={node.props.fileName}
+            onCommit={(val) => {
+              setEditingField(null);
+              onInlineCommit(node.id, 'fileName', val);
+            }}
+            onCancel={() => setEditingField(null)}
+            className="flex-1 text-[12px]"
+          />
+        ) : (
+          <span
+            className="min-w-0 flex-1 truncate text-[12px]"
+            style={{ color: fileVal ? palette.textPrimary : palette.textMuted }}
+          >
+            {fileVal || node.props.emptyText}
+          </span>
+        )}
+        {node.props.statusText && (
+          <span className="shrink-0 text-[11px]" style={{ color: palette.textMuted }}>
+            {node.props.statusText}
+          </span>
+        )}
+        <button
+          type="button"
+          disabled={isPreview && node.disabled}
+          onClick={(e) => {
+            if (isPreview && !node.disabled) {
+              e.stopPropagation();
+              onPreviewAction(
+                node,
+                fileVal || 'selected_audio.wav',
+                `点击文件行按钮「${node.props.buttonText}」`
+              );
+            }
           }}
-          onCancel={() => setEditingField(null)}
-          className="flex-1 text-[12px]"
-        />
-      ) : (
-        <span
-          className="min-w-0 flex-1 truncate text-[12px]"
-          style={{ color: fileVal ? palette.textPrimary : palette.textMuted }}
+          className={`shrink-0 rounded-[3px] px-2 py-0.5 text-[11px] font-medium ${
+            isPreview && !node.disabled ? 'cursor-pointer hover:brightness-95' : ''
+          }`}
+          style={{
+            backgroundColor: palette.buttonBg,
+            color: palette.buttonText,
+          }}
         >
-          {fileVal || node.props.emptyText}
-        </span>
-      )}
-      {node.props.statusText && (
-        <span className="shrink-0 text-[11px]" style={{ color: palette.textMuted }}>
-          {node.props.statusText}
-        </span>
-      )}
-      <button
-        type="button"
-        disabled={isPreview && node.disabled}
-        onClick={(e) => {
-          if (isPreview && !node.disabled) {
+          {node.props.buttonText}
+        </button>
+      </div>,
+      '',
+      (e) => {
+        if (!showEditorChrome) return;
+        e.stopPropagation();
+        setEditingField('fileName');
+      }
+    );
+  }
+
+  // 20. TRANSPORT BAR
+  if (node.type === 'transportBar') {
+    const pv = isPreview
+      ? (previewValues[node.id] as
+          | { playing: boolean; looping: boolean; shuffling: boolean }
+          | undefined)
+      : undefined;
+    const playing = pv?.playing ?? node.props.playing;
+    const looping = pv?.looping ?? node.props.looping;
+    const shuffling = pv?.shuffling ?? node.props.shuffling;
+    const isDisabled = Boolean(node.disabled);
+    const btnSize = node.props.size === 'md' ? 30 : 26;
+    const playSize = node.props.size === 'md' ? 34 : 30;
+    const iconSize = node.props.size === 'md' ? 14 : 13;
+
+    const justifyMap = {
+      left: 'justify-start',
+      center: 'justify-center',
+      right: 'justify-end',
+    };
+
+    const subBtnCls = `inline-flex items-center justify-center transition-colors ${
+      node.props.variant === 'pill' ? 'rounded-full' : 'rounded-[4px]'
+    } ${isPreview && !isDisabled ? 'cursor-pointer hover:brightness-95 active:scale-95' : ''}`;
+
+    const makeSubStyle = (active = false): React.CSSProperties => ({
+      width: btnSize,
+      height: btnSize,
+      backgroundColor: active
+        ? theme === 'dark'
+          ? 'rgba(59,130,246,0.22)'
+          : '#DBEAFE'
+        : node.props.variant === 'classic'
+          ? palette.buttonBg
+          : 'transparent',
+      border:
+        node.props.variant === 'classic'
+          ? `1px solid ${active ? '#3B82F6' : palette.buttonBorder}`
+          : '1px solid transparent',
+      color: active ? '#2563EB' : palette.textPrimary,
+    });
+
+    const playBtnStyle: React.CSSProperties = {
+      width: playSize,
+      height: playSize,
+      backgroundColor: '#2563EB',
+      color: '#FFFFFF',
+    };
+
+    return wrapLeaf(
+      <div
+        className={`flex w-full items-center gap-1.5 ${justifyMap[node.props.align]} ${
+          node.props.variant === 'pill' ? 'rounded-full px-2 py-1' : 'py-0.5'
+        }`}
+        style={{
+          opacity: isDisabled ? 0.5 : 1,
+          backgroundColor:
+            node.props.variant === 'pill'
+              ? theme === 'dark'
+                ? '#151B26'
+                : '#E9EFF6'
+              : 'transparent',
+          border:
+            node.props.variant === 'pill' ? `1px solid ${palette.divider}` : 'none',
+        }}
+      >
+        {node.props.showShuffle && (
+          <button
+            type="button"
+            title="随机播放"
+            disabled={isPreview && isDisabled}
+            onClick={(e) => {
+              if (!isPreview || isDisabled) return;
+              e.stopPropagation();
+              const next = !shuffling;
+              onPreviewAction(
+                node,
+                { playing, looping, shuffling: next },
+                next ? '开启随机' : '关闭随机'
+              );
+            }}
+            className={subBtnCls}
+            style={makeSubStyle(shuffling)}
+          >
+            <Shuffle size={iconSize} />
+          </button>
+        )}
+
+        {node.props.showSkip && (
+          <button
+            type="button"
+            title="上一曲 / 跳至起点"
+            disabled={isPreview && isDisabled}
+            onClick={(e) => {
+              if (!isPreview || isDisabled) return;
+              e.stopPropagation();
+              onPreviewAction(
+                node,
+                { playing, looping, shuffling },
+                '上一曲 / 跳至起点'
+              );
+            }}
+            className={subBtnCls}
+            style={makeSubStyle(false)}
+          >
+            <SkipBack size={iconSize} />
+          </button>
+        )}
+
+        {node.props.showStepFrame && (
+          <button
+            type="button"
+            title="上一帧"
+            disabled={isPreview && isDisabled}
+            onClick={(e) => {
+              if (!isPreview || isDisabled) return;
+              e.stopPropagation();
+              onPreviewAction(node, { playing, looping, shuffling }, '上一帧');
+            }}
+            className={subBtnCls}
+            style={makeSubStyle(false)}
+          >
+            <StepBack size={iconSize} />
+          </button>
+        )}
+
+        <button
+          type="button"
+          title={playing ? '暂停播放' : '开始播放'}
+          disabled={isPreview && isDisabled}
+          onClick={(e) => {
+            if (!isPreview || isDisabled) return;
             e.stopPropagation();
+            const nextPlaying = !playing;
             onPreviewAction(
               node,
-              fileVal || 'selected_audio.wav',
-              `点击文件行按钮「${node.props.buttonText}」`
+              { playing: nextPlaying, looping, shuffling },
+              nextPlaying ? '开始播放' : '暂停播放'
             );
-          }
+          }}
+          className={`inline-flex items-center justify-center transition-transform ${
+            node.props.variant === 'pill' ? 'rounded-full' : 'rounded-[5px]'
+          } ${isPreview && !isDisabled ? 'cursor-pointer hover:brightness-105 active:scale-95' : ''}`}
+          style={playBtnStyle}
+        >
+          {playing ? <Pause size={iconSize + 1} /> : <Play size={iconSize + 1} />}
+        </button>
+
+        {node.props.showStop && (
+          <button
+            type="button"
+            title="停止播放"
+            disabled={isPreview && isDisabled}
+            onClick={(e) => {
+              if (!isPreview || isDisabled) return;
+              e.stopPropagation();
+              onPreviewAction(
+                node,
+                { playing: false, looping, shuffling },
+                '停止播放'
+              );
+            }}
+            className={subBtnCls}
+            style={makeSubStyle(false)}
+          >
+            <Square size={iconSize - 1} />
+          </button>
+        )}
+
+        {node.props.showStepFrame && (
+          <button
+            type="button"
+            title="下一帧"
+            disabled={isPreview && isDisabled}
+            onClick={(e) => {
+              if (!isPreview || isDisabled) return;
+              e.stopPropagation();
+              onPreviewAction(node, { playing, looping, shuffling }, '下一帧');
+            }}
+            className={subBtnCls}
+            style={makeSubStyle(false)}
+          >
+            <StepForward size={iconSize} />
+          </button>
+        )}
+
+        {node.props.showSkip && (
+          <button
+            type="button"
+            title="下一曲 / 跳至末尾"
+            disabled={isPreview && isDisabled}
+            onClick={(e) => {
+              if (!isPreview || isDisabled) return;
+              e.stopPropagation();
+              onPreviewAction(
+                node,
+                { playing, looping, shuffling },
+                '下一曲 / 跳至末尾'
+              );
+            }}
+            className={subBtnCls}
+            style={makeSubStyle(false)}
+          >
+            <SkipForward size={iconSize} />
+          </button>
+        )}
+
+        {node.props.showLoop && (
+          <button
+            type="button"
+            title="循环播放"
+            disabled={isPreview && isDisabled}
+            onClick={(e) => {
+              if (!isPreview || isDisabled) return;
+              e.stopPropagation();
+              const next = !looping;
+              onPreviewAction(
+                node,
+                { playing, looping: next, shuffling },
+                next ? '开启循环' : '关闭循环'
+              );
+            }}
+            className={subBtnCls}
+            style={makeSubStyle(looping)}
+          >
+            <Repeat size={iconSize} />
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  // 21. SEEK BAR
+  if (node.type === 'seekBar') {
+    const duration = Math.max(1, node.props.duration);
+    const currentTime = isPreview
+      ? Math.max(0, Math.min(duration, (previewValues[node.id] as number | undefined) ?? node.props.currentTime))
+      : Math.max(0, Math.min(duration, node.props.currentTime));
+    const pct = Math.max(0, Math.min(100, (currentTime / duration) * 100));
+    const bufferedPct = Math.max(0, Math.min(100, node.props.buffered));
+    const showTime = node.props.showTime && node.props.timePosition !== 'none';
+    const curLabel = formatTimecode(currentTime);
+    const durLabel = formatTimecode(duration);
+
+    const trackEl = (
+      <div className="relative flex h-5 flex-1 items-center">
+        <div
+          className="relative h-[5px] w-full overflow-hidden rounded-full"
+          style={{ backgroundColor: theme === 'dark' ? '#2A3446' : '#DCE4EE' }}
+        >
+          <div
+            className="absolute inset-y-0 left-0 rounded-full"
+            style={{
+              width: `${bufferedPct}%`,
+              backgroundColor: theme === 'dark' ? '#3F4E68' : '#CBD5E1',
+            }}
+          />
+          <div
+            className="absolute inset-y-0 left-0 rounded-full"
+            style={{ width: `${pct}%`, backgroundColor: '#2563EB' }}
+          />
+        </div>
+        {node.props.showMarker && (
+          <div
+            title={`起播标记 ${node.props.markerPercent}%`}
+            className="pointer-events-none absolute top-1/2 h-3 w-[2px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-500"
+            style={{ left: `${Math.max(0, Math.min(100, node.props.markerPercent))}%` }}
+          />
+        )}
+        <div
+          className="pointer-events-none absolute top-1/2 h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-xs"
+          style={{ left: `${pct}%`, backgroundColor: '#2563EB' }}
+        />
+        {isPreview && (
+          <input
+            type="range"
+            disabled={node.disabled}
+            min={0}
+            max={duration}
+            step={1}
+            value={Math.round(currentTime)}
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => {
+              const next = Number(e.target.value);
+              onPreviewAction(
+                node,
+                next,
+                `跳转播放进度 → ${formatTimecode(next)} / ${durLabel}`
+              );
+            }}
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+          />
+        )}
+      </div>
+    );
+
+    return wrapLeaf(
+      <div className="w-full" style={{ opacity: node.disabled ? 0.5 : 1 }}>
+        {showTime && node.props.timePosition === 'top' && (
+          <div className="mb-0.5 flex items-center justify-between text-[10.5px] font-mono tabular-nums" style={{ color: palette.textMuted }}>
+            <span>{curLabel}</span>
+            <span>{durLabel}</span>
+          </div>
+        )}
+        {showTime && node.props.timePosition === 'sides' ? (
+          <div className="flex w-full items-center gap-2">
+            <span className="shrink-0 text-[11px] font-mono tabular-nums" style={{ color: palette.textPrimary }}>
+              {curLabel}
+            </span>
+            {trackEl}
+            <span className="shrink-0 text-[11px] font-mono tabular-nums" style={{ color: palette.textMuted }}>
+              {durLabel}
+            </span>
+          </div>
+        ) : (
+          trackEl
+        )}
+        {showTime && node.props.timePosition === 'bottom' && (
+          <div className="mt-0.5 flex items-center justify-between text-[10.5px] font-mono tabular-nums" style={{ color: palette.textMuted }}>
+            <span>{curLabel}</span>
+            <span>{durLabel}</span>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // 22. VOLUME CONTROL
+  if (node.type === 'volumeControl') {
+    const pv = isPreview
+      ? (previewValues[node.id] as { volume: number; muted: boolean } | undefined)
+      : undefined;
+    const volume = pv?.volume ?? node.props.volume;
+    const muted = pv?.muted ?? node.props.muted;
+    const effective = muted ? 0 : Math.max(0, Math.min(100, volume));
+    const isDisabled = Boolean(node.disabled);
+
+    const VolIcon = muted || effective === 0 ? VolumeX : effective < 50 ? Volume1 : Volume2;
+
+    return wrapLeaf(
+      <div
+        className={`flex w-full items-center ${node.props.compact ? 'gap-1.5' : 'gap-2'}`}
+        style={{ opacity: isDisabled ? 0.5 : 1 }}
+      >
+        <button
+          type="button"
+          title={muted ? '取消静音' : '静音'}
+          disabled={isPreview && isDisabled}
+          onClick={(e) => {
+            if (!isPreview || isDisabled) return;
+            e.stopPropagation();
+            const nextMuted = !muted;
+            onPreviewAction(
+              node,
+              { volume, muted: nextMuted },
+              nextMuted ? '静音' : `取消静音 (${volume}%)`
+            );
+          }}
+          className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded transition-colors ${
+            isPreview && !isDisabled ? 'cursor-pointer hover:bg-black/10 dark:hover:bg-white/10' : ''
+          }`}
+          style={{ color: muted ? '#EF4444' : palette.textPrimary }}
+        >
+          <VolIcon size={14} />
+        </button>
+
+        <div className="relative flex h-5 flex-1 items-center">
+          <div
+            className="h-[4px] w-full overflow-hidden rounded-full"
+            style={{ backgroundColor: palette.sliderTrack }}
+          >
+            <div
+              className="h-full rounded-full"
+              style={{
+                width: `${effective}%`,
+                backgroundColor: muted ? palette.textMuted : '#2563EB',
+              }}
+            />
+          </div>
+          <div
+            className="pointer-events-none absolute top-1/2 h-[10px] w-[10px] -translate-x-1/2 -translate-y-1/2 rounded-full shadow-xs"
+            style={{
+              left: `${effective}%`,
+              backgroundColor: palette.sliderThumb,
+            }}
+          />
+          {isPreview && (
+            <input
+              type="range"
+              disabled={isDisabled}
+              min={0}
+              max={100}
+              step={1}
+              value={effective}
+              onClick={(e) => e.stopPropagation()}
+              onChange={(e) => {
+                const nextVol = Number(e.target.value);
+                onPreviewAction(
+                  node,
+                  { volume: nextVol, muted: nextVol === 0 },
+                  `调节音量 → ${nextVol}%`
+                );
+              }}
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            />
+          )}
+        </div>
+
+        {node.props.showValue && (
+          <span
+            className="w-8 shrink-0 text-right text-[11.5px] tabular-nums"
+            style={{ color: muted ? palette.textMuted : palette.textPrimary }}
+          >
+            {effective}%
+          </span>
+        )}
+      </div>
+    );
+  }
+
+  // 23. PLAYBACK RATE
+  if (node.type === 'playbackRate') {
+    const rate = isPreview
+      ? ((previewValues[node.id] as string | undefined) ?? node.props.rate)
+      : node.props.rate;
+    const isDisabled = Boolean(node.disabled);
+    const presets = node.props.presets.length > 0 ? node.props.presets : ['1.0x'];
+
+    if (node.props.variant === 'select') {
+      return wrapLeaf(
+        <div
+          className="relative flex h-[26px] items-center rounded-[4px] px-2 text-[11.5px] font-mono"
+          style={{
+            backgroundColor: palette.surfaceControl,
+            border: `1px solid ${palette.surfaceControlBorder}`,
+            opacity: isDisabled ? 0.55 : 1,
+          }}
+        >
+          {isPreview ? (
+            <select
+              disabled={isDisabled}
+              value={rate}
+              onClick={(e) => e.stopPropagation()}
+              onChange={(e) =>
+                onPreviewAction(node, e.target.value, `切换倍速 → ${e.target.value}`)
+              }
+              className="w-full appearance-none bg-transparent pr-4 outline-none cursor-pointer"
+              style={{ color: palette.textPrimary }}
+            >
+              {presets.map((p) => (
+                <option key={p} value={p} className="text-slate-900">
+                  {p}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <span className="pr-4" style={{ color: palette.textPrimary }}>
+              {rate}
+            </span>
+          )}
+          <ChevronDown
+            size={12}
+            className="pointer-events-none absolute right-1.5"
+            style={{ color: palette.textMuted }}
+          />
+        </div>
+      );
+    }
+
+    if (node.props.variant === 'segmented') {
+      return wrapLeaf(
+        <div
+          className="inline-flex items-center rounded-[5px] p-[2px]"
+          style={{
+            backgroundColor: palette.segmentedBg,
+            opacity: isDisabled ? 0.55 : 1,
+          }}
+        >
+          {presets.map((p) => {
+            const active = p === rate;
+            return (
+              <button
+                key={p}
+                type="button"
+                disabled={isPreview && isDisabled}
+                onClick={(e) => {
+                  if (!isPreview || isDisabled) return;
+                  e.stopPropagation();
+                  onPreviewAction(node, p, `切换倍速 → ${p}`);
+                }}
+                className={`rounded-[3.5px] px-1.5 py-[2px] text-[11px] font-mono font-medium transition-all ${
+                  isPreview && !isDisabled ? 'cursor-pointer' : ''
+                }`}
+                style={{
+                  backgroundColor: active ? palette.segmentedActiveBg : 'transparent',
+                  color: active ? palette.textTitle : palette.textMuted,
+                  boxShadow: active ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
+                }}
+              >
+                {p}
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
+
+    // Default: 'cycle' button
+    return wrapLeaf(
+      <button
+        type="button"
+        disabled={isPreview && isDisabled}
+        onClick={(e) => {
+          if (!isPreview || isDisabled) return;
+          e.stopPropagation();
+          const idx = presets.indexOf(rate);
+          const next = presets[(idx + 1) % presets.length];
+          onPreviewAction(node, next, `切换倍速 → ${next}`);
         }}
-        className={`shrink-0 rounded-[3px] px-2 py-0.5 text-[11px] font-medium ${
-          isPreview && !node.disabled ? 'cursor-pointer hover:brightness-95' : ''
+        className={`inline-flex h-[26px] items-center justify-center rounded-[4px] px-2 text-[11.5px] font-mono font-semibold tabular-nums transition-transform ${
+          isPreview && !isDisabled ? 'cursor-pointer hover:brightness-95 active:scale-95' : ''
         }`}
         style={{
           backgroundColor: palette.buttonBg,
+          border: `1px solid ${palette.buttonBorder}`,
           color: palette.buttonText,
+          opacity: isDisabled ? 0.55 : 1,
         }}
       >
-        {node.props.buttonText}
+        {rate}
       </button>
-    </div>,
-    '',
-    (e) => {
-      if (!showEditorChrome) return;
-      e.stopPropagation();
-      setEditingField('fileName');
-    }
-  );
+    );
+  }
+
+  // 24. TIMECODE
+  if (node.type === 'timecode') {
+    const labelText =
+      node.props.format === 'frame'
+        ? `${node.props.currentFrame} / ${node.props.totalFrame}f`
+        : node.props.format === 'both'
+          ? `${node.props.current} / ${node.props.total} · ${node.props.currentFrame}f`
+          : `${node.props.current} / ${node.props.total}`;
+
+    const variantStyle: React.CSSProperties =
+      node.props.variant === 'lcd'
+        ? {
+            backgroundColor: theme === 'dark' ? '#0B1018' : '#1E293B',
+            color: '#38BDF8',
+            border: `1px solid ${theme === 'dark' ? '#263246' : '#334155'}`,
+            padding: '2px 8px',
+            borderRadius: '4px',
+          }
+        : node.props.variant === 'pill'
+          ? {
+              backgroundColor: theme === 'dark' ? '#151B26' : '#E2E8F0',
+              color: palette.textPrimary,
+              padding: '2px 7px',
+              borderRadius: '999px',
+            }
+          : {
+              color: palette.textPrimary,
+              padding: '1px 2px',
+            };
+
+    return wrapLeaf(
+      editingField === 'current' ? (
+        <InlineEditField
+          value={node.props.current}
+          onCommit={(val) => {
+            setEditingField(null);
+            onInlineCommit(node.id, 'current', val);
+          }}
+          onCancel={() => setEditingField(null)}
+          className="w-20 font-mono text-[11.5px]"
+        />
+      ) : (
+        <span
+          className="inline-flex items-center font-mono text-[11.5px] font-medium tabular-nums whitespace-nowrap select-none"
+          style={variantStyle}
+        >
+          {labelText}
+        </span>
+      ),
+      '',
+      (e) => {
+        if (!showEditorChrome) return;
+        e.stopPropagation();
+        setEditingField('current');
+      }
+    );
+  }
+
+  return null;
 };

@@ -42,6 +42,18 @@ function getNodeSummary(node: UINode): string {
       return `${node.props.progress}%`;
     case 'fileRow':
       return node.props.fileName || node.props.emptyText;
+    case 'transportBar':
+      return node.props.playing ? '播放控制 (Playing)' : '播放控制';
+    case 'seekBar':
+      return `进度 ${Math.round(node.props.currentTime)}s / ${Math.round(node.props.duration)}s`;
+    case 'volumeControl':
+      return node.props.muted ? '音量 (静音)' : `音量 ${node.props.volume}%`;
+    case 'playbackRate':
+      return `倍速 ${node.props.rate}`;
+    case 'timecode':
+      return node.props.format === 'frame'
+        ? `${node.props.currentFrame}/${node.props.totalFrame}f`
+        : `${node.props.current} / ${node.props.total}`;
     case 'collapsible':
       return node.props.title;
     case 'tabs':
@@ -80,6 +92,7 @@ export const LeftPalette: React.FC<LeftPaletteProps> = ({
   });
 
   const layoutItems = filteredItems.filter((i) => i.category === 'layout');
+  const mediaItems = filteredItems.filter((i) => i.category === 'media');
   const controlItems = filteredItems.filter((i) => i.category === 'control');
 
   const panelClass = isDarkStudio
@@ -245,7 +258,7 @@ export const LeftPalette: React.FC<LeftPaletteProps> = ({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="筛选控件 (Button / Spacer...)"
+                placeholder="筛选控件 (播放 / Button / Spacer...)"
                 className="w-full bg-transparent outline-none placeholder:text-slate-400"
               />
             </div>
@@ -258,6 +271,15 @@ export const LeftPalette: React.FC<LeftPaletteProps> = ({
                   布局与容器 ({layoutItems.length})
                 </div>
                 {renderPaletteGrid(layoutItems)}
+              </div>
+            )}
+
+            {mediaItems.length > 0 && (
+              <div>
+                <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
+                  播放与媒体 ({mediaItems.length})
+                </div>
+                {renderPaletteGrid(mediaItems)}
               </div>
             )}
 

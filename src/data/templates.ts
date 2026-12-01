@@ -1039,6 +1039,203 @@ export function createMediaSidebarDocument(): WindowDocument {
   };
 }
 
+export function createDesktopPlayerDocument(): WindowDocument {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    id: 'tpl_desktop_player',
+    title: '桌面音频播放器（示例）',
+    shell: 'popover',
+    theme: 'dark',
+    width: 380,
+    padding: 14,
+    showShellHeader: false,
+    annotation: {
+      intent: '标准桌面音频/配乐播放器原型示例，集成波形、进度条、播放控制栏、音量与倍速切换。',
+      onAction: '支持点击播放/暂停、拖拽进度条、静音调节音量与切换播放倍速。',
+    },
+    updatedAt: '2026-12-01T00:00:00.000Z',
+    root: {
+      id: 'root_player',
+      type: 'column',
+      name: 'RootColumn',
+      widthMode: 'fill',
+      alignSelf: 'stretch',
+      props: {
+        gap: 10,
+        alignItems: 'stretch',
+        paddingY: 0,
+        paddingX: 0,
+      },
+      children: [
+        {
+          id: 'pl_r1',
+          type: 'row',
+          widthMode: 'fill',
+          alignSelf: 'stretch',
+          props: {
+            gap: 8,
+            alignItems: 'center',
+            justify: 'start',
+            paddingY: 0,
+            paddingX: 0,
+            wrap: false,
+          },
+          children: [
+            {
+              id: 'pl_title',
+              type: 'text',
+              name: 'TrackTitle',
+              widthMode: 'auto',
+              alignSelf: 'auto',
+              props: {
+                text: '新裤子 - 你要跳舞吗.mp3',
+                variant: 'title',
+                weight: 'bold',
+                align: 'left',
+                truncate: true,
+              },
+            },
+            {
+              id: 'pl_spc1',
+              type: 'spacer',
+              widthMode: 'fill',
+              alignSelf: 'stretch',
+              props: { minSize: 8 },
+            },
+            {
+              id: 'pl_badge',
+              type: 'badge',
+              name: 'FormatBadge',
+              widthMode: 'auto',
+              alignSelf: 'auto',
+              props: {
+                text: '320kbps',
+                tone: 'blue',
+                variant: 'soft',
+              },
+            },
+          ],
+        },
+        {
+          id: 'pl_wav',
+          type: 'waveform',
+          name: 'AudioWaveform',
+          widthMode: 'fill',
+          alignSelf: 'stretch',
+          props: {
+            mode: 'waveform',
+            progress: 34,
+            durationText: '01:22 / 04:05',
+            peaks: [
+              24, 48, 76, 54, 90, 68, 42, 84, 94, 58, 46, 80, 72, 38, 62, 88, 66, 40, 78, 56, 84,
+              48, 34, 26,
+            ],
+          },
+        },
+        {
+          id: 'pl_seek',
+          type: 'seekBar',
+          name: 'MainSeekBar',
+          widthMode: 'fill',
+          alignSelf: 'stretch',
+          props: {
+            currentTime: 82,
+            duration: 245,
+            buffered: 68,
+            showTime: true,
+            timePosition: 'sides',
+            showMarker: true,
+            markerPercent: 35,
+          },
+          annotation: {
+            intent: '拖动定位播放进度；琥珀色竖线标记为默认起播点。',
+          },
+        },
+        {
+          id: 'pl_trn',
+          type: 'transportBar',
+          name: 'MainTransportBar',
+          widthMode: 'fill',
+          alignSelf: 'stretch',
+          props: {
+            playing: false,
+            showSkip: true,
+            showStepFrame: false,
+            showStop: true,
+            showLoop: true,
+            looping: false,
+            showShuffle: true,
+            shuffling: false,
+            variant: 'pill',
+            size: 'sm',
+            align: 'center',
+          },
+          annotation: {
+            intent: '核心播放控制条，含随机、上一曲、播放/暂停、停止、下一曲与循环开关。',
+          },
+        },
+        {
+          id: 'pl_r_bottom',
+          type: 'row',
+          widthMode: 'fill',
+          alignSelf: 'stretch',
+          props: {
+            gap: 8,
+            alignItems: 'center',
+            justify: 'start',
+            paddingY: 0,
+            paddingX: 0,
+            wrap: false,
+          },
+          children: [
+            {
+              id: 'pl_vol',
+              type: 'volumeControl',
+              name: 'PlayerVolume',
+              widthMode: 'fill',
+              alignSelf: 'auto',
+              props: {
+                volume: 80,
+                muted: false,
+                showValue: true,
+                compact: false,
+              },
+            },
+            {
+              id: 'pl_rate',
+              type: 'playbackRate',
+              name: 'PlayerRate',
+              widthMode: 'auto',
+              alignSelf: 'auto',
+              props: {
+                rate: '1.0x',
+                presets: ['0.5x', '0.75x', '1.0x', '1.25x', '1.5x', '2.0x'],
+                variant: 'cycle',
+              },
+            },
+            {
+              id: 'pl_tcd',
+              type: 'timecode',
+              name: 'PlayerTimecode',
+              widthMode: 'auto',
+              alignSelf: 'auto',
+              props: {
+                current: '01:22',
+                total: '04:05',
+                format: 'time',
+                fps: 30,
+                currentFrame: 2460,
+                totalFrame: 7350,
+                variant: 'lcd',
+              },
+            },
+          ],
+        },
+      ],
+    },
+  };
+}
+
 export const BUILT_IN_TEMPLATES: TemplateEntry[] = [
   {
     id: 'tpl_coosim_bgm_current',
@@ -1071,5 +1268,13 @@ export const BUILT_IN_TEMPLATES: TemplateEntry[] = [
     builtIn: true,
     updatedAt: '2026-12-01T00:00:00.000Z',
     document: createMediaSidebarDocument(),
+  },
+  {
+    id: 'tpl_desktop_player',
+    name: '桌面音频播放器（示例）',
+    description: '集成波形、进度条、播放控制栏、音量静音、倍速切换与 LCD 时间码的播放器模板',
+    builtIn: true,
+    updatedAt: '2026-12-01T00:00:00.000Z',
+    document: createDesktopPlayerDocument(),
   },
 ];

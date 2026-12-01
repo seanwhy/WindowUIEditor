@@ -2,33 +2,50 @@ import {
   Check,
   CheckSquare,
   ChevronRight,
+  CirclePlay,
+  Clock,
   Columns3,
   Copy,
   Download,
   Edit3,
+  FastForward,
   FolderOpen,
+  Gauge,
   LayoutGrid,
+  ListMusic,
+  Maximize2,
   Minus,
   MousePointerClick,
+  Music,
   PanelTop,
   Pause,
   Play,
   Plus,
   RefreshCw,
+  Repeat,
+  Repeat1,
+  Rewind,
   Rows3,
   Search,
   SeparatorHorizontal,
   Settings,
+  Shuffle,
+  SkipBack,
+  SkipForward,
   Sliders,
   SlidersHorizontal,
   Space,
   Square,
+  StepBack,
+  StepForward,
   Tag,
   TextCursorInput,
   ToggleRight,
   Trash2,
   Type,
+  Volume1,
   Volume2,
+  VolumeX,
   AudioWaveform,
   ChevronDownSquare,
   ListFilter,
@@ -55,6 +72,36 @@ export function DesktopActionIcon({
       return <Pause {...props} />;
     case 'Square':
       return <Square {...props} />;
+    case 'SkipBack':
+      return <SkipBack {...props} />;
+    case 'SkipForward':
+      return <SkipForward {...props} />;
+    case 'Rewind':
+      return <Rewind {...props} />;
+    case 'FastForward':
+      return <FastForward {...props} />;
+    case 'StepBack':
+      return <StepBack {...props} />;
+    case 'StepForward':
+      return <StepForward {...props} />;
+    case 'Repeat':
+      return <Repeat {...props} />;
+    case 'Repeat1':
+      return <Repeat1 {...props} />;
+    case 'Shuffle':
+      return <Shuffle {...props} />;
+    case 'VolumeX':
+      return <VolumeX {...props} />;
+    case 'Volume1':
+      return <Volume1 {...props} />;
+    case 'Volume2':
+      return <Volume2 {...props} />;
+    case 'ListMusic':
+      return <ListMusic {...props} />;
+    case 'Music':
+      return <Music {...props} />;
+    case 'Maximize2':
+      return <Maximize2 {...props} />;
     case 'FolderOpen':
       return <FolderOpen {...props} />;
     case 'RotateCcw':
@@ -73,8 +120,6 @@ export function DesktopActionIcon({
       return <X {...props} />;
     case 'Check':
       return <Check {...props} />;
-    case 'Volume2':
-      return <Volume2 {...props} />;
     case 'Edit3':
       return <Edit3 {...props} />;
     case 'Sliders':
@@ -141,5 +186,15 @@ export function NodeTypeIcon({
       return <AudioWaveform {...props} />;
     case 'fileRow':
       return <FolderOpen {...props} />;
+    case 'transportBar':
+      return <CirclePlay {...props} />;
+    case 'seekBar':
+      return <SlidersHorizontal {...props} />;
+    case 'volumeControl':
+      return <Volume2 {...props} />;
+    case 'playbackRate':
+      return <Gauge {...props} />;
+    case 'timecode':
+      return <Clock {...props} />;
   }
 }

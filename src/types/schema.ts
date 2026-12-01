@@ -24,7 +24,12 @@ export type NodeType =
   | 'select'
   | 'segmented'
   | 'waveform'
-  | 'fileRow';
+  | 'fileRow'
+  | 'transportBar'
+  | 'seekBar'
+  | 'volumeControl'
+  | 'playbackRate'
+  | 'timecode';
 
 export interface NodeAnnotation {
   intent?: string;
@@ -145,6 +150,21 @@ export type DesktopIconName =
   | 'Play'
   | 'Pause'
   | 'Square'
+  | 'SkipBack'
+  | 'SkipForward'
+  | 'Rewind'
+  | 'FastForward'
+  | 'StepBack'
+  | 'StepForward'
+  | 'Repeat'
+  | 'Repeat1'
+  | 'Shuffle'
+  | 'VolumeX'
+  | 'Volume1'
+  | 'Volume2'
+  | 'ListMusic'
+  | 'Music'
+  | 'Maximize2'
   | 'FolderOpen'
   | 'RotateCcw'
   | 'Trash2'
@@ -154,7 +174,6 @@ export type DesktopIconName =
   | 'Search'
   | 'X'
   | 'Check'
-  | 'Volume2'
   | 'Edit3'
   | 'Sliders'
   | 'ChevronRight'
@@ -260,6 +279,68 @@ export interface FileRowNode extends UIBaseNode {
   };
 }
 
+export interface TransportBarNode extends UIBaseNode {
+  type: 'transportBar';
+  props: {
+    playing: boolean;
+    showSkip: boolean;
+    showStepFrame: boolean;
+    showStop: boolean;
+    showLoop: boolean;
+    looping: boolean;
+    showShuffle: boolean;
+    shuffling: boolean;
+    variant: 'pill' | 'compact' | 'classic';
+    size: 'sm' | 'md';
+    align: 'left' | 'center' | 'right';
+  };
+}
+
+export interface SeekBarNode extends UIBaseNode {
+  type: 'seekBar';
+  props: {
+    currentTime: number;
+    duration: number;
+    buffered: number;
+    showTime: boolean;
+    timePosition: 'sides' | 'top' | 'bottom' | 'none';
+    showMarker: boolean;
+    markerPercent: number;
+  };
+}
+
+export interface VolumeControlNode extends UIBaseNode {
+  type: 'volumeControl';
+  props: {
+    volume: number;
+    muted: boolean;
+    showValue: boolean;
+    compact: boolean;
+  };
+}
+
+export interface PlaybackRateNode extends UIBaseNode {
+  type: 'playbackRate';
+  props: {
+    rate: string;
+    presets: string[];
+    variant: 'cycle' | 'select' | 'segmented';
+  };
+}
+
+export interface TimecodeNode extends UIBaseNode {
+  type: 'timecode';
+  props: {
+    current: string;
+    total: string;
+    format: 'time' | 'frame' | 'both';
+    fps: number;
+    currentFrame: number;
+    totalFrame: number;
+    variant: 'plain' | 'pill' | 'lcd';
+  };
+}
+
 export type UINode =
   | RowNode
   | ColumnNode
@@ -279,7 +360,12 @@ export type UINode =
   | SelectNode
   | SegmentedNode
   | WaveformNode
-  | FileRowNode;
+  | FileRowNode
+  | TransportBarNode
+  | SeekBarNode
+  | VolumeControlNode
+  | PlaybackRateNode
+  | TimecodeNode;
 
 export interface WindowDocument {
   schemaVersion: typeof SCHEMA_VERSION;

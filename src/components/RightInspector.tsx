@@ -29,6 +29,21 @@ const ICON_CHOICES: DesktopIconName[] = [
   'Play',
   'Pause',
   'Square',
+  'SkipBack',
+  'SkipForward',
+  'Rewind',
+  'FastForward',
+  'StepBack',
+  'StepForward',
+  'Repeat',
+  'Repeat1',
+  'Shuffle',
+  'VolumeX',
+  'Volume1',
+  'Volume2',
+  'ListMusic',
+  'Music',
+  'Maximize2',
   'FolderOpen',
   'RotateCcw',
   'Trash2',
@@ -38,7 +53,6 @@ const ICON_CHOICES: DesktopIconName[] = [
   'Search',
   'X',
   'Check',
-  'Volume2',
   'Edit3',
   'Sliders',
   'ChevronRight',
@@ -1304,6 +1318,400 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                   type="text"
                   value={node.props.buttonText}
                   onChange={(e) => updateProps({ buttonText: e.target.value })}
+                  className={inputClass}
+                />
+              </label>
+            </div>
+          </>
+        )}
+
+        {node.type === 'transportBar' && (
+          <>
+            <div className="grid grid-cols-3 gap-1.5">
+              <label className="space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>外观样式</span>
+                <select
+                  value={node.props.variant}
+                  onChange={(e) => updateProps({ variant: e.target.value })}
+                  className={inputClass}
+                >
+                  <option value="pill">胶囊条 Pill</option>
+                  <option value="compact">紧凑透明</option>
+                  <option value="classic">经典按钮</option>
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>尺寸</span>
+                <select
+                  value={node.props.size}
+                  onChange={(e) => updateProps({ size: e.target.value })}
+                  className={inputClass}
+                >
+                  <option value="sm">紧凑 (sm)</option>
+                  <option value="md">标准 (md)</option>
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>对齐</span>
+                <select
+                  value={node.props.align}
+                  onChange={(e) => updateProps({ align: e.target.value })}
+                  className={inputClass}
+                >
+                  <option value="left">靠左</option>
+                  <option value="center">居中</option>
+                  <option value="right">靠右</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 pt-1">
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={node.props.playing}
+                  onChange={(e) => updateProps({ playing: e.target.checked })}
+                  className="accent-blue-600"
+                />
+                <span>默认播放中</span>
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={node.props.showStop}
+                  onChange={(e) => updateProps({ showStop: e.target.checked })}
+                  className="accent-blue-600"
+                />
+                <span>显示停止按钮</span>
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={node.props.showSkip}
+                  onChange={(e) => updateProps({ showSkip: e.target.checked })}
+                  className="accent-blue-600"
+                />
+                <span>显示上/下一曲</span>
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={node.props.showStepFrame}
+                  onChange={(e) => updateProps({ showStepFrame: e.target.checked })}
+                  className="accent-blue-600"
+                />
+                <span>显示逐帧步进</span>
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={node.props.showLoop}
+                  onChange={(e) => updateProps({ showLoop: e.target.checked })}
+                  className="accent-blue-600"
+                />
+                <span>显示循环开关</span>
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={node.props.looping}
+                  onChange={(e) => updateProps({ looping: e.target.checked })}
+                  className="accent-blue-600"
+                />
+                <span>默认循环</span>
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={node.props.showShuffle}
+                  onChange={(e) => updateProps({ showShuffle: e.target.checked })}
+                  className="accent-blue-600"
+                />
+                <span>显示随机开关</span>
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={node.props.shuffling}
+                  onChange={(e) => updateProps({ shuffling: e.target.checked })}
+                  className="accent-blue-600"
+                />
+                <span>默认随机</span>
+              </label>
+            </div>
+          </>
+        )}
+
+        {node.type === 'seekBar' && (
+          <>
+            <div className="grid grid-cols-3 gap-1.5">
+              <label className="space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>当前 (秒)</span>
+                <input
+                  type="number"
+                  min={0}
+                  value={node.props.currentTime}
+                  onChange={(e) =>
+                    updateProps({ currentTime: Math.max(0, Number(e.target.value) || 0) })
+                  }
+                  className={inputClass}
+                />
+              </label>
+              <label className="space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>总时长 (秒)</span>
+                <input
+                  type="number"
+                  min={1}
+                  value={node.props.duration}
+                  onChange={(e) =>
+                    updateProps({ duration: Math.max(1, Number(e.target.value) || 1) })
+                  }
+                  className={inputClass}
+                />
+              </label>
+              <label className="space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>缓冲 (%)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={node.props.buffered}
+                  onChange={(e) =>
+                    updateProps({ buffered: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })
+                  }
+                  className={inputClass}
+                />
+              </label>
+            </div>
+            <div className="grid grid-cols-2 gap-2 items-center">
+              <label className="space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>时间码位置</span>
+                <select
+                  value={node.props.timePosition}
+                  onChange={(e) =>
+                    updateProps({
+                      timePosition: e.target.value,
+                      showTime: e.target.value !== 'none',
+                    })
+                  }
+                  className={inputClass}
+                >
+                  <option value="sides">两侧并排</option>
+                  <option value="top">上方</option>
+                  <option value="bottom">下方</option>
+                  <option value="none">不显示</option>
+                </select>
+              </label>
+              <label className="flex items-center gap-1.5 pt-4 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={node.props.showMarker}
+                  onChange={(e) => updateProps({ showMarker: e.target.checked })}
+                  className="accent-blue-600"
+                />
+                <span>显示起播标记</span>
+              </label>
+            </div>
+            {node.props.showMarker && (
+              <label className="block space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>标记位置 (%)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={node.props.markerPercent}
+                  onChange={(e) =>
+                    updateProps({
+                      markerPercent: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
+                    })
+                  }
+                  className={inputClass}
+                />
+              </label>
+            )}
+          </>
+        )}
+
+        {node.type === 'volumeControl' && (
+          <>
+            <label className="block space-y-1">
+              <span className={`text-[11px] ${mutedLabel}`}>默认音量 (0-100)</span>
+              <input
+                type="number"
+                min={0}
+                max={100}
+                value={node.props.volume}
+                onChange={(e) =>
+                  updateProps({ volume: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })
+                }
+                className={inputClass}
+              />
+            </label>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={node.props.muted}
+                  onChange={(e) => updateProps({ muted: e.target.checked })}
+                  className="accent-blue-600"
+                />
+                <span>默认静音</span>
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={node.props.showValue}
+                  onChange={(e) => updateProps({ showValue: e.target.checked })}
+                  className="accent-blue-600"
+                />
+                <span>显示百分比</span>
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={node.props.compact}
+                  onChange={(e) => updateProps({ compact: e.target.checked })}
+                  className="accent-blue-600"
+                />
+                <span>紧凑间距</span>
+              </label>
+            </div>
+          </>
+        )}
+
+        {node.type === 'playbackRate' && (
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>当前倍速</span>
+                <select
+                  value={node.props.rate}
+                  onChange={(e) => updateProps({ rate: e.target.value })}
+                  className={inputClass}
+                >
+                  {node.props.presets.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>交互形态</span>
+                <select
+                  value={node.props.variant}
+                  onChange={(e) => updateProps({ variant: e.target.value })}
+                  className={inputClass}
+                >
+                  <option value="cycle">点击循环按钮</option>
+                  <option value="select">下拉框</option>
+                  <option value="segmented">分段切换条</option>
+                </select>
+              </label>
+            </div>
+            <label className="block space-y-1">
+              <span className={`text-[11px] ${mutedLabel}`}>倍速预设（逗号分隔）</span>
+              <input
+                type="text"
+                value={node.props.presets.join(', ')}
+                onChange={(e) => {
+                  const list = e.target.value
+                    .split(',')
+                    .map((s) => s.trim())
+                    .filter(Boolean);
+                  updateProps({
+                    presets: list.length > 0 ? list : ['1.0x'],
+                    rate: list.includes(node.props.rate) ? node.props.rate : list[0] ?? '1.0x',
+                  });
+                }}
+                className={inputClass}
+              />
+            </label>
+          </>
+        )}
+
+        {node.type === 'timecode' && (
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>显示格式</span>
+                <select
+                  value={node.props.format}
+                  onChange={(e) => updateProps({ format: e.target.value })}
+                  className={inputClass}
+                >
+                  <option value="time">时间 MM:SS</option>
+                  <option value="frame">帧数 Frame</option>
+                  <option value="both">时间 + 帧数</option>
+                </select>
+              </label>
+              <label className="space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>外观风格</span>
+                <select
+                  value={node.props.variant}
+                  onChange={(e) => updateProps({ variant: e.target.value })}
+                  className={inputClass}
+                >
+                  <option value="pill">胶囊底 Pill</option>
+                  <option value="lcd">深色 LCD</option>
+                  <option value="plain">纯等宽文字</option>
+                </select>
+              </label>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>当前时间</span>
+                <input
+                  type="text"
+                  value={node.props.current}
+                  onChange={(e) => updateProps({ current: e.target.value })}
+                  className={inputClass}
+                />
+              </label>
+              <label className="space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>总时间</span>
+                <input
+                  type="text"
+                  value={node.props.total}
+                  onChange={(e) => updateProps({ total: e.target.value })}
+                  className={inputClass}
+                />
+              </label>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              <label className="space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>当前帧</span>
+                <input
+                  type="number"
+                  min={0}
+                  value={node.props.currentFrame}
+                  onChange={(e) =>
+                    updateProps({ currentFrame: Math.max(0, Number(e.target.value) || 0) })
+                  }
+                  className={inputClass}
+                />
+              </label>
+              <label className="space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>总帧数</span>
+                <input
+                  type="number"
+                  min={1}
+                  value={node.props.totalFrame}
+                  onChange={(e) =>
+                    updateProps({ totalFrame: Math.max(1, Number(e.target.value) || 1) })
+                  }
+                  className={inputClass}
+                />
+              </label>
+              <label className="space-y-1">
+                <span className={`text-[11px] ${mutedLabel}`}>FPS</span>
+                <input
+                  type="number"
+                  min={1}
+                  value={node.props.fps}
+                  onChange={(e) =>
+                    updateProps({ fps: Math.max(1, Number(e.target.value) || 30) })
+                  }
                   className={inputClass}
                 />
               </label>

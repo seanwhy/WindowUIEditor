@@ -51,6 +51,16 @@ function summarizeNodeBrief(node: UINode): string {
       return `Waveform(${node.props.progress}%, "${node.props.durationText}")`;
     case 'fileRow':
       return `FileRow("${node.props.fileName || node.props.emptyText}")`;
+    case 'transportBar':
+      return `TransportBar(${node.props.playing ? 'Playing' : 'Paused'}${node.props.looping ? ', Loop' : ''}${node.props.shuffling ? ', Shuffle' : ''})`;
+    case 'seekBar':
+      return `SeekBar(${Math.round(node.props.currentTime)}s/${Math.round(node.props.duration)}s)`;
+    case 'volumeControl':
+      return `VolumeControl(${node.props.muted ? 'Muted' : `${node.props.volume}%`})`;
+    case 'playbackRate':
+      return `PlaybackRate(${node.props.rate})`;
+    case 'timecode':
+      return `Timecode(${node.props.format === 'frame' ? `${node.props.currentFrame}/${node.props.totalFrame}f` : `${node.props.current} / ${node.props.total}`})`;
     case 'spacer':
       return `<Spacer>`;
     case 'divider':
@@ -192,6 +202,31 @@ function formatNodeDetails(node: UINode): string {
     case 'fileRow':
       parts.push(
         `FileRow | file="${node.props.fileName}", status="${node.props.statusText}", button="${node.props.buttonText}"`
+      );
+      break;
+    case 'transportBar':
+      parts.push(
+        `TransportBar | playing=${node.props.playing}, skip=${node.props.showSkip}, stepFrame=${node.props.showStepFrame}, stop=${node.props.showStop}, loop=${node.props.showLoop}(${node.props.looping}), shuffle=${node.props.showShuffle}(${node.props.shuffling}), variant=${node.props.variant}, size=${node.props.size}, align=${node.props.align}`
+      );
+      break;
+    case 'seekBar':
+      parts.push(
+        `SeekBar | current=${node.props.currentTime}s, duration=${node.props.duration}s, buffered=${node.props.buffered}%, timePos=${node.props.timePosition}${node.props.showMarker ? `, marker=${node.props.markerPercent}%` : ''}`
+      );
+      break;
+    case 'volumeControl':
+      parts.push(
+        `VolumeControl | volume=${node.props.volume}%, muted=${node.props.muted}, showValue=${node.props.showValue}, compact=${node.props.compact}`
+      );
+      break;
+    case 'playbackRate':
+      parts.push(
+        `PlaybackRate | rate="${node.props.rate}", variant=${node.props.variant}, presets=[${node.props.presets.join(', ')}]`
+      );
+      break;
+    case 'timecode':
+      parts.push(
+        `Timecode | format=${node.props.format}, current="${node.props.current}", total="${node.props.total}", fps=${node.props.fps}, frames=${node.props.currentFrame}/${node.props.totalFrame}, variant=${node.props.variant}`
       );
       break;
   }
