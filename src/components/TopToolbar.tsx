@@ -69,25 +69,27 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
 
   return (
     <header
-      className={`flex h-12 shrink-0 items-center justify-between gap-2 border-b px-3 select-none overflow-x-auto ${barClass}`}
+      className={`flex min-h-11 flex-wrap shrink-0 items-center justify-between gap-x-2 gap-y-1.5 border-b px-2.5 py-1.5 select-none ${barClass}`}
     >
       {/* Left: Brand & Template Switcher */}
-      <div className="flex items-center gap-2.5 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0">
         <div className="flex items-center gap-1.5">
           <div className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-600 text-[11px] font-bold text-white shadow-xs">
             W
           </div>
-          <span className="text-[13px] font-bold tracking-tight">WindowUIEditor</span>
+          <span className="hidden xl:inline text-[13px] font-bold tracking-tight">
+            WindowUIEditor
+          </span>
         </div>
 
-        <div className={`h-4 w-px ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`} />
+        <div className={`hidden xl:block h-4 w-px ${isDark ? 'bg-slate-700' : 'bg-slate-200'}`} />
 
         <div className="flex items-center gap-1">
           <select
             aria-label="选择窗口模板"
             value={activeTemplateId}
             onChange={(e) => onSelectTemplate(e.target.value)}
-            className={`h-7 max-w-[215px] rounded border px-2 text-[11.5px] font-medium outline-none ${
+            className={`h-7 max-w-[165px] 2xl:max-w-[215px] rounded border px-2 text-[11.5px] font-medium outline-none ${
               isDark
                 ? 'border-slate-700 bg-slate-900 text-slate-200'
                 : 'border-slate-200 bg-slate-50 text-slate-800'

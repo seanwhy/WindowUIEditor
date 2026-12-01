@@ -923,7 +923,7 @@ export const WindowNodeRenderer: React.FC<
   if (node.type === 'button') {
     const isDisabled = Boolean(node.disabled);
     const height = node.props.size === 'md' ? '30px' : '26px';
-    const paddingX = node.props.size === 'md' ? '14px' : '12px';
+    const paddingX = node.props.size === 'md' ? '16px' : '15px';
 
     let btnStyle: React.CSSProperties = {
       height,
@@ -1370,7 +1370,7 @@ export const WindowNodeRenderer: React.FC<
         className="flex w-full items-center gap-2"
         style={{ opacity: node.disabled ? 0.5 : 1 }}
       >
-        <div className="relative flex h-5 flex-1 items-center">
+        <div className="relative mx-[6px] flex h-5 flex-1 items-center">
           <div
             className="h-[4px] w-full overflow-hidden rounded-full"
             style={{ backgroundColor: palette.sliderTrack }}

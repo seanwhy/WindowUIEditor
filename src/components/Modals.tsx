@@ -32,6 +32,8 @@ const ModalBackdrop: React.FC<BaseModalProps> = ({ title, isDark, onClose, child
         <h2 className="text-[14px] font-semibold">{title}</h2>
         <button
           type="button"
+          aria-label="关闭"
+          title="关闭"
           onClick={onClose}
           className="rounded p-1 text-slate-400 hover:bg-slate-500/15 hover:text-slate-600"
         >
